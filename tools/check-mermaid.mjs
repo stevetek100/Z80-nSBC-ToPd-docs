@@ -5,6 +5,7 @@ import { basename, join, resolve } from "node:path";
 
 const diagramRoot = resolve("docs/architecture/diagrams");
 const cli = resolve("node_modules/@mermaid-js/mermaid-cli/src/cli.js");
+const ciPuppeteerConfig = resolve("tools/puppeteer-ci.json");
 const outputRoot = mkdtempSync(join(tmpdir(), "topd-mermaid-"));
 
 try {
@@ -19,7 +20,11 @@ try {
   for (const diagram of diagrams) {
     const input = join(diagramRoot, diagram);
     const output = join(outputRoot, `${basename(diagram, ".mmd")}.svg`);
-    const result = spawnSync(process.execPath, [cli, "-i", input, "-o", output, "--quiet"], {
+    const args = [cli, "-i", input, "-o", output, "--quiet"];
+    if (process.env.CI === "true") {
+      args.push("-p", ciPuppeteerConfig);
+    }
+    const result = spawnSync(process.execPath, args, {
       encoding: "utf8",
       stdio: "pipe",
     });
