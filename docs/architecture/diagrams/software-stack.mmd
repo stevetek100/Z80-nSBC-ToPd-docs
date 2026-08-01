@@ -1,0 +1,13 @@
+flowchart TB
+    epc["EPC2 persistent POF"] --> fpga["FPGA RTL + internal monitor ROM"]
+    fpga -->|"reset/recovery console"| monitor["Monitor commands and protected loaders"]
+    monitor -->|"explicit B command"| loader["Stage 2 loader at physical page 0201"]
+    loader --> package["boot package pages 0202-0203"]
+    loader --> resident["page 0187 resident IM0 + UART DMA ABI"]
+    loader --> cpm["ToPd CP/M image and BIOS boundary"]
+    package -->|"cold/warm restoration"| cpm
+    resident <-->|"console rings, vectors, flow state"| cpm
+    cpm --> apps["transient utilities and applications"]
+    apps --> ide["ToPd-specific IDE utility / disk access"]
+    apps --> debug["debugger installer and control"]
+    note["Generic CP/M internals are out of scope;<br/>only ToPd-owned boot, BIOS and ABI boundaries are documented."] -.-> cpm

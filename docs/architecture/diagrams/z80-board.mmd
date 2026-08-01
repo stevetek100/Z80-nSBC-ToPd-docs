@@ -1,0 +1,21 @@
+flowchart LR
+    stack["J1/J2 stack boundary"]
+    z80["U3 Z80 CPU"]
+    bus["shared A0-A11 / D0-D7"]
+    mem["U6 SRAM<br/>U5 SRAM<br/>U4 DS1270 NVRAM"]
+    uart["U2 PC16550"]
+    ppi["U1 8255 PPI"]
+    console["J3 TTL console"]
+    j7["J7 mixed power / ATA interface"]
+
+    z80 <-->|"address, data, control"| bus
+    bus <-->|"data and low address"| stack
+    bus <-->|"memory data"| mem
+    bus <-->|"I/O data"| uart
+    bus <-->|"I/O data"| ppi
+    stack -->|"nMEM_CE0..2, nMEM_RD/WR"| mem
+    stack -->|"nCE_UART, nIO_RD/WR, UART_CLK"| uart
+    stack -->|"nCE_8255, nIO_RD/WR"| ppi
+    uart <-->|"TX/RX, RTS/CTS"| console
+    ppi <-->|"ATA D0-D15, nDIOR/nDIOW, DA0-2"| j7
+    uart -->|"nDTR, nOUT1, nOUT2"| j7

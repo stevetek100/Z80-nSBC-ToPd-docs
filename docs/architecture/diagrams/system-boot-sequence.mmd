@@ -1,0 +1,23 @@
+sequenceDiagram
+    participant Supply as DC supply
+    participant Power as Power board
+    participant EPC2 as EPC2
+    participant FPGA as EPF10K70
+    participant Z80 as Z80
+    participant Monitor as Internal monitor
+    participant Stage2 as Stage 2 / CP/M
+
+    Supply->>Power: apply 9-36 VDC
+    Power-->>EPC2: +5 V available
+    Power-->>FPGA: +5 V available
+    Power-->>Z80: stack rails available
+    EPC2->>FPGA: configure persistent POF
+    FPGA->>Z80: hold reset and qualify strobes off
+    FPGA->>Z80: provide 8.192 MHz clock
+    FPGA->>Z80: release reset into logical page 0000
+    Z80->>Monitor: execute internal monitor ROM
+    Monitor-->>Z80: recovery console ready
+    Monitor->>Stage2: operator B maps page 0201 and jumps to 8000h
+    Stage2->>Stage2: install MMU, resident IRQ/DMA and CP/M image
+    Stage2-->>Z80: present A> console
+    Note over Stage2,Z80: Warm boot restores CCP/BDOS and hardware reset returns to monitor

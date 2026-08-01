@@ -1,5 +1,5 @@
 site_name: Z80 nSBC ToPd Engineering Handbook
-site_description: Architecture, interfaces, firmware contracts, and verification evidence for the Z80 nSBC ToPd
+site_description: Architecture, physical hardware, interfaces, firmware contracts, and verification evidence for the Z80 nSBC ToPd
 site_url: https://stevetek100.github.io/Z80-nSBC-ToPd-docs/
 repo_url: https://github.com/stevetek100/Z80-nSBC-ToPd-docs
 repo_name: stevetek100/Z80-nSBC-ToPd-docs
@@ -49,16 +49,27 @@ markdown_extensions:
 
 nav:
   - Handbook: index.md
-  - System context: architecture/system-context.md
-  - FPGA architecture:
+  - System architecture:
+      - System context: architecture/system-context.md
+      - Three-board stack: architecture/stack.md
+      - Power, clocks, and reset: architecture/power-clock-reset.md
+      - External interfaces: architecture/external-interfaces.md
+      - ToPd-owned software stack: architecture/software-stack.md
+      - Full-system verification: architecture/system-verification.md
+  - Physical boards:
+      - Z80, memory, and peripherals: architecture/boards/z80-memory.md
+      - FPGA and configuration: architecture/boards/fpga.md
+      - Power converter: architecture/boards/power.md
+  - FPGA logical architecture:
       - Overview: architecture/fpga/index.md
       - Clock, reset, and memory: architecture/fpga/clock-reset-memory.md
       - MMU and interrupts: architecture/fpga/mmu-interrupts.md
       - Breakpoint debugger: architecture/fpga/debugger.md
       - UART DMA: architecture/fpga/uart-dma.md
       - Firmware contracts: architecture/fpga/firmware-contracts.md
-      - Verification matrix: architecture/fpga/verification.md
+      - FPGA verification matrix: architecture/fpga/verification.md
   - Interface reference:
+      - System contract: reference/system-contract.md
       - FPGA contract: reference/fpga-contract.md
   - Configurations:
       - Current canonical configuration: configurations/current.md
@@ -69,4 +80,5 @@ nav:
       - 0002 — IM0 interrupt overlay: decisions/0002-interrupt-overlay.md
       - 0003 — Breakpoint injection: decisions/0003-breakpoint-injection.md
       - 0004 — UART DMA ownership: decisions/0004-uart-dma-ownership.md
+      - 0005 — Guarded ATA controls: decisions/0005-guarded-ata-controls.md
   - Maintaining this handbook: contributing.md

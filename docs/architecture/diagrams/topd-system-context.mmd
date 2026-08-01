@@ -1,0 +1,13 @@
+flowchart LR
+    dc["9-36 VDC source"] -->|"input power"| pwr["Power-converter PCBA"]
+    host["Host terminal / HIL computer"] <-->|"921600 8N1 TTL, RTS/CTS"| serial["J3 console"]
+    ata["ATA drive"] <-->|"16-bit PIO + status/control"| cable["Revised J7 cable"]
+    jtag["USB-Blaster / JTAG"] -->|"SOF or EPC2 operation"| fpga
+
+    subgraph topd["Current three-PCBA ToPd stack"]
+        pwr -->|"+5 V, +12 V, -12 V"| fpga["FPGA/configuration PCBA"]
+        pwr -->|"+5 V, +12 V, -12 V"| cpu["Z80/memory/peripheral PCBA"]
+        fpga <-->|"J1/J2: CPU bus, translated memory, decode, IRQ, DMA"| cpu
+        serial <-->|"PC16550"| cpu
+        cable <-->|"8255 + PC16550 MCR"| cpu
+    end

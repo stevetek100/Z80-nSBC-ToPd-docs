@@ -1,0 +1,12 @@
+flowchart LR
+    input["Marked 9-36 VDC input"] --> local["local filtering / control<br/>(not yet reverse-engineered)"]
+    local --> c5["URB2405LD-30WR3<br/>5 V / 6 A marking"]
+    local --> c12a["URB2412LD-50WR3<br/>12 V / 4.167 A marking"]
+    local --> c12b["URB2412YMD-20WR3<br/>12 V / 1.66 A marking"]
+    c5 --> rails["stack power positions"]
+    c12a --> rails
+    c12b --> rails
+    rails --> v5["+5 V"]
+    rails --> vp12["+12 V"]
+    rails --> vn12["-12 V"]
+    gap["Documentation gap:<br/>module-to-rail wiring, protection,<br/>ripple and sequence not captured"] -.-> local

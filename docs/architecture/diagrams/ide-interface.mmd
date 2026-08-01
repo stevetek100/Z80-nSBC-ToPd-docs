@@ -1,0 +1,8 @@
+flowchart LR
+    cpu["Z80 firmware"] -->|"ports 04-07"| ppi["8255"]
+    cpu -->|"MCR at UART port 0C"| uart["PC16550"]
+    ppi <-->|"PA/PB: ATA D0-D15"| j7["J7 + revised cable"]
+    ppi -->|"PC0/PC1: nDIOW/nDIOR<br/>PC4-PC6: DA0-DA2"| j7
+    uart -->|"nDTR: ATA nRESET<br/>nOUT1: command nCS<br/>nOUT2: control nCS"| j7
+    ata["ATA drive"] <-->|"16-bit PIO task file"| j7
+    guard["Invariant: both nCS high before<br/>any 8255 mode/direction change"] -.-> ppi

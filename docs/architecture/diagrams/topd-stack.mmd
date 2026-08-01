@@ -1,0 +1,27 @@
+flowchart TB
+    subgraph power["Power PCBA — energy only"]
+        vin["9-36 VDC input"] --> converters["isolated DC/DC converter set"]
+        converters --> rails["+5 V / +12 V / -12 V stack rails"]
+    end
+
+    subgraph fpga_board["FPGA PCBA — system control"]
+        epf["U1 EPF10K70RC240-3"]
+        epc["U4 EPC2"] -->|"power-up configuration"| epf
+        clocks["U2 16.384 MHz<br/>U3 14.7456 MHz"] --> epf
+    end
+
+    subgraph cpu_board["Z80/memory/peripheral PCBA — execution and storage"]
+        z80["U3 Z80 CPU"]
+        mem["U6/U5 SRAM<br/>U4 DS1270 NVRAM"]
+        uart["U2 PC16550"]
+        ppi["U1 8255"]
+    end
+
+    rails --> fpga_board
+    rails --> cpu_board
+    z80 -->|"logical address + cycle controls"| epf
+    epf -->|"clock, reset, translated address, selects"| z80
+    epf <-->|"shared data bus / DMA ownership"| cpu_board
+    epf -->|"decode and strobes"| mem
+    epf -->|"decode, clock, DMA/IRQ handling"| uart
+    epf -->|"decode and strobes"| ppi

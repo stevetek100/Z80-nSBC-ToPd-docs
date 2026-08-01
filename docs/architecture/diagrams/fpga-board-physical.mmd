@@ -1,0 +1,9 @@
+flowchart LR
+    j1j2["J1/J2 stack pins"] <-->|"raw IO1_xx / IO2_xx"| epf["U1 EPF10K70RC240-3"]
+    sys["U2 16.384 MHz"] -->|"CLK65M536 / CLK0"| epf
+    uart["U3 14.7456 MHz"] -->|"CLK7M3728 / CLK1"| epf
+    epc["U4 EPC2"] -->|"serial configuration"| epf
+    jtag["J4 JTAG"] -->|"boundary scan / volatile load / EPC2 programming"| epc
+    jtag --> epf
+    debug["J3 LEDs, buttons, spare I/O"] <-->|"active-low debug signals"| epf
+    epf -->|"semantic boundary"| rtl["topd_fpga_board → topd_core"]

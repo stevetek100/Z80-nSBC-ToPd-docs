@@ -2,8 +2,10 @@
 
 ## Identity
 
-**Configuration:** `stage2-uart-dma-2026-07-30`<br>
-**Status:** persistent and validated<br>
+**Configuration:** `stage2-uart-dma-2026-07-30`
+
+**Status:** persistent and validated
+
 **Validation date:** 2026-07-30 (Australia/Sydney)
 
 This is the default configuration described by the handbook. It combines the
@@ -11,12 +13,21 @@ FPGA recovery monitor, Stage 2 memory population and loader, external-memory
 breakpoint debugger, Z80 IM0 interrupt overlay, and fixed-921600 PC16550 UART
 DMA engine.
 
+At the system level it is the current three-PCBA stack: the Z80/memory/
+peripheral board, EPF10K70/EPC2 board, and hand-built power-converter board.
+
 ## As-designed
 
 - Quartus target: `EPF10K70RC240-3`, top-level entity `topd_fpga_board`.
 - System clock: 16.384 MHz; divided Z80 clock: 8.192 MHz.
 - UART reference: 14.7456 MHz; fixed divisor 1 for 921600 baud.
 - Memory: U6 and U5 32 KiB SRAMs, U4 2 MiB DS1270AB NVRAM.
+- External console: Z80-board J3, 5 V TTL, 921600 baud 8N1 with RTS/CTS.
+- ATA: Z80-board J7 through the verified revised cable; 8255 data/strobes and
+  PC16550 MCR-owned reset/selects.
+- Power boundary: marked 9–36 VDC input and stack +5 V/+12 V/−12 V rails. The
+  power-board internal wiring/protection remains photographic, not schematic,
+  provenance.
 - Reset enters the internal monitor. `B` explicitly transfers to the Stage 2
   loader; automatic CP/M boot is disabled.
 - UART DMA and resident interrupt firmware share physical U5 page `0187`.
@@ -33,6 +44,11 @@ The POF was programmed and verified in EPC2 once. The debugger image and Stage
 2 loader/package pages were separately installed, read back, checksum-verified,
 and protected. CP/M disk pages were preserved.
 
+The current memory parts/straps and revised ATA cable are documented as-built
+overrides to the original board netlist. The 2026-07-19 photographs show the
+earlier recovery memory/UART-oscillator population and must not be used as a
+current-population photograph.
+
 ## As-validated
 
 - 58 Python tests and all relevant ModelSim regressions passed.
@@ -44,10 +60,14 @@ and protected. CP/M disk pages were preserved.
   RTS/CTS, debugger, recovery, and warm-boot gates passed.
 - EPC2 program/verify and a subsequent cold power cycle passed without a
   volatile JTAG reload.
+- The revised ATA interface independently asserted reset/select levels and
+  completed IDENTIFY plus a 512-byte sector-zero read.
 
-The [verification matrix](../architecture/fpga/verification.md) maps individual
-claims to evidence. Before export, the private architecture checker verifies
-these identifiers and hardware/firmware-visible values against source.
+The [system verification matrix](../architecture/system-verification.md) and
+[FPGA verification matrix](../architecture/fpga/verification.md) map individual
+claims to evidence. The generated [system](../reference/system-contract.md) and
+[FPGA](../reference/fpga-contract.md) contracts check these identifiers and
+hardware/firmware values against source.
 
 ## Promotion rule
 
