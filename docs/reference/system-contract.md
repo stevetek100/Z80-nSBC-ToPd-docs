@@ -65,6 +65,10 @@ This reference is exported from `docs/architecture/system-contract.yaml` after p
 | arbitration | `nBUSACK` | J1-49 | Z80 to FPGA |
 | interrupts | `nINT` | J1-77 | FPGA to Z80 |
 | interrupts | `nNMI` | J1-74 | FPGA to Z80 |
+| shared-low-address | `A0` | J1-97 | Z80 normally; FPGA during acknowledged DMA |
+| shared-low-address | `A11` | J1-80 | Z80 normally; FPGA during acknowledged DMA |
+| shared-data | `D0` | J1-31 | selected bus source; FPGA is master only during acknowledged DMA |
+| shared-data | `D7` | J1-28 | selected bus source; FPGA is master only during acknowledged DMA |
 | logical-address | `MA12` | J1-20 | Z80 to FPGA |
 | logical-address | `MA13` | J1-21 | Z80 to FPGA |
 | logical-address | `MA14` | J1-23 | Z80 to FPGA |

@@ -83,6 +83,10 @@ stack:
     - { group: arbitration, signal: nBUSACK, connector: J1, pin: 49, fpga_net: IO1_49, owner: Z80 to FPGA }
     - { group: interrupts, signal: nINT, connector: J1, pin: 77, fpga_net: IO1_77, owner: FPGA to Z80 }
     - { group: interrupts, signal: nNMI, connector: J1, pin: 74, fpga_net: IO1_74, owner: FPGA to Z80 }
+    - { group: shared-low-address, signal: A0, connector: J1, pin: 97, fpga_net: IO1_97, owner: Z80 normally; FPGA during acknowledged DMA }
+    - { group: shared-low-address, signal: A11, connector: J1, pin: 80, fpga_net: IO1_80, owner: Z80 normally; FPGA during acknowledged DMA }
+    - { group: shared-data, signal: D0, connector: J1, pin: 31, fpga_net: IO1_31, owner: selected bus source; FPGA is master only during acknowledged DMA }
+    - { group: shared-data, signal: D7, connector: J1, pin: 28, fpga_net: IO1_28, owner: selected bus source; FPGA is master only during acknowledged DMA }
     - { group: logical-address, signal: MA12, connector: J1, pin: 20, fpga_net: IO1_20, owner: Z80 to FPGA }
     - { group: logical-address, signal: MA13, connector: J1, pin: 21, fpga_net: IO1_21, owner: Z80 to FPGA }
     - { group: logical-address, signal: MA14, connector: J1, pin: 23, fpga_net: IO1_23, owner: Z80 to FPGA }

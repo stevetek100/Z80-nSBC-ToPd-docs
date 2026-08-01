@@ -1,11 +1,12 @@
 flowchart LR
     host["Development host<br/>console, HIL, Quartus"]
     jtag["USB-Blaster / JTAG"]
-    serial["RS-232 console"]
+    serial["5 V TTL console"]
 
     subgraph stack["ToPd three-board stack"]
         cpu["Z80 CPU"]
         fpga["EPF10K70 FPGA<br/>clock, reset, MMU, decode,<br/>interrupts, debugger, DMA"]
+        lowbus["Common A0-A11 / D0-D7 bus"]
         u6[("U6 32 KiB SRAM")]
         u5[("U5 32 KiB SRAM")]
         nvram[("U4 2 MiB DS1270 NVRAM")]
@@ -19,13 +20,21 @@ flowchart LR
     host -->|"JTAG programming"| jtag --> epc2
     epc2 -->|"configuration bitstream"| fpga
     host <-->|"921600 8N1"| serial <--> uart
-    cpu <-->|"address, data, control"| fpga
-    fpga <-->|"shared memory bus"| u6
-    fpga <-->|"shared memory bus"| u5
-    fpga <-->|"shared memory bus"| nvram
+    cpu <-->|"ordinary bus master"| lowbus
+    lowbus <-->|"direct shared nets"| u6
+    lowbus <-->|"direct shared nets"| u5
+    lowbus <-->|"direct shared nets"| nvram
+    lowbus <-->|"direct shared nets"| uart
+    lowbus <-->|"direct shared nets"| ppi
+    lowbus <-->|"observe/respond; DMA master after grant"| fpga
+    cpu -->|"MA12-MA15 + cycle controls"| fpga
+    fpga -->|"translated A12-A23, selects/strobes"| u6
+    fpga -->|"translated A12-A23, selects/strobes"| u5
+    fpga -->|"translated A12-A23, selects/strobes"| nvram
     fpga <-->|"I/O strobes, IRQ, DMA ready"| uart
-    fpga <-->|"I/O strobes"| ppi
+    fpga -->|"I/O strobes"| ppi
     fpga -->|"clock, reset, interrupt, BUSRQ"| cpu
+    cpu -->|"BUSACK"| fpga
     power --> fpga
     ppi --> stackio
     uart --> stackio

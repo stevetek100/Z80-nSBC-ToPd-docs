@@ -68,6 +68,12 @@ Effective page `0000` is internal:
 - `07C0`–`07FF`: 64-byte scratch RAM used for monitor stack and line buffer;
 - `0800`–`0FFF`: reads return `FF`; writes do nothing.
 
+The `lpm_rom` primitive has an 11-bit address and a 2,048-byte EAB allocation.
+Only its first 1,984 bytes are architecturally visible: the scratch select has
+priority over ROM for the allocation's final 64 addresses. “2 KiB ROM
+primitive” therefore describes FPGA resource allocation, not the visible ROM
+address range.
+
 The scratch write path captures the latest stable address/data while the Z80
 write pulse is active and commits once after the cycle ends. External page
 ranges are exclusive:

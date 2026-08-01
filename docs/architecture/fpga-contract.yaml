@@ -100,6 +100,14 @@ module_hierarchy:
 
 memory:
   page_size: 4096
+  rom_primitive:
+    type: lpm_rom
+    allocation_bytes: 2048
+    address_bits: 11
+    architecturally_visible_bytes: 1984
+    visible_range: 0000-07BF
+    shadowed_range: 07C0-07FF
+    shadowed_by: monitor scratch RAM
   internal:
     - range: 0000-07BF
       use: monitor ROM
@@ -156,7 +164,7 @@ io_registers:
   - { address: "03", access: W, name: interrupt pending clear }
   - { address: "04-07", access: R/W, name: 8255 PPI }
   - { address: "08-0F", access: R/W, name: PC16550 UART }
-  - { address: "10-13", access: R, name: 32-bit millisecond tick, little-endian }
+  - { address: "10-13", access: R, name: 32-bit 2 ms system-tick count, little-endian }
   - { address: "14", access: R/W, name: interrupt service overlay status/release }
   - { address: "15", access: R/W, name: UART DMA control/status }
   - { address: "16", access: W, name: UART DMA command }
@@ -167,12 +175,17 @@ interrupts:
   overlay_page: "0187"
   release_port: "14"
   release_value: A5
+  system_tick:
+    counter: sys_tick_count
+    divider_clocks: 32768
+    period_us: 2000
+    note: TICK0-TICK3 are legacy register symbols; the count is not milliseconds
   vectors:
     - { priority: 1, source_id: 0, source: UART0, flag_bit: 1, opcode: CF, vector: "0008", implemented: true }
     - { priority: 2, source_id: 1, source: UART1, flag_bit: 2, opcode: D7, vector: "0010", implemented: false }
     - { priority: 3, source_id: 2, source: UART2, flag_bit: 3, opcode: DF, vector: "0018", implemented: false }
     - { priority: 4, source_id: 3, source: Centronics, flag_bit: 4, opcode: E7, vector: "0020", implemented: false }
-    - { priority: 5, source_id: 4, source: millisecond tick, flag_bit: 0, opcode: EF, vector: "0028", implemented: true }
+    - { priority: 5, source_id: 4, source: 2 ms system tick, flag_bit: 0, opcode: EF, vector: "0028", implemented: true }
     - { priority: 6, source_id: 5, source: spare, flag_bit: 5, opcode: F7, vector: "0030", implemented: false }
     - { priority: 7, source_id: 7, source: spurious, flag_bit: null, opcode: FF, vector: "0038", implemented: true }
 

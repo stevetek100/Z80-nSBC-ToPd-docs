@@ -22,6 +22,13 @@ This reference is exported from `docs/architecture/fpga-contract.yaml`. Before p
 | z80 | 8.192 MHz | z80_clk_out | Z80 CPU clock; continues during reset |
 | uart_reference | 14.7456 MHz | CLK7M3728 | PC16550 reference; legacy net name retained |
 
+## Derived timing and internal ROM resource
+
+| Contract | Value | Meaning |
+| --- | --- | --- |
+| System tick | 32,768 system clocks / 2 ms | TICK0-TICK3 are legacy register symbols; the count is not milliseconds |
+| ROM primitive | 2,048 bytes / 11 address bits | 1,984 ROM bytes visible at `0000-07BF`; `07C0-07FF` is monitor scratch RAM |
+
 ## RTL hierarchy
 
 | Parent | Direct project children |
@@ -80,7 +87,7 @@ This reference is exported from `docs/architecture/fpga-contract.yaml`. Before p
 | `03` | W | interrupt pending clear |
 | `04-07` | R/W | 8255 PPI |
 | `08-0F` | R/W | PC16550 UART |
-| `10-13` | R | 32-bit millisecond tick |
+| `10-13` | R | 32-bit 2 ms system-tick count |
 | `14` | R/W | interrupt service overlay status/release |
 | `15` | R/W | UART DMA control/status |
 | `16` | W | UART DMA command |
@@ -95,7 +102,7 @@ This reference is exported from `docs/architecture/fpga-contract.yaml`. Before p
 | 2 | UART1 | 2 | `D7` | `0010` | reserved |
 | 3 | UART2 | 3 | `DF` | `0018` | reserved |
 | 4 | Centronics | 4 | `E7` | `0020` | reserved |
-| 5 | millisecond tick | 0 | `EF` | `0028` | yes |
+| 5 | 2 ms system tick | 0 | `EF` | `0028` | yes |
 | 6 | spare | 5 | `F7` | `0030` | reserved |
 | 7 | spurious | — | `FF` | `0038` | yes |
 
@@ -147,8 +154,7 @@ This reference is exported from `docs/architecture/fpga-contract.yaml`. Before p
 
 ModelSim, host/firmware tests, Quartus fitting and timing, volatile HIL, oscilloscope checks, EPC2 programming, and cold-power-cycle acceptance passed.
 
-The primary evidence remains private. These stable identifiers allow a
-maintainer with source access to locate it:
+The primary evidence remains private. These stable identifiers allow a maintainer with source access to locate it:
 
 - `artifacts/hil/20260729-uart-dma/RESULT.md`
 - `fpga/topd_monitor/topd_monitor.fit.summary`

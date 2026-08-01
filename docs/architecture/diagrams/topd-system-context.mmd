@@ -5,9 +5,26 @@ flowchart LR
     jtag["USB-Blaster / JTAG"] -->|"SOF or EPC2 operation"| fpga
 
     subgraph topd["Current three-PCBA ToPd stack"]
-        pwr -->|"+5 V, +12 V, -12 V"| fpga["FPGA/configuration PCBA"]
-        pwr -->|"+5 V, +12 V, -12 V"| cpu["Z80/memory/peripheral PCBA"]
-        fpga <-->|"J1/J2: CPU bus, translated memory, decode, IRQ, DMA"| cpu
-        serial <-->|"PC16550"| cpu
-        cable <-->|"8255 + PC16550 MCR"| cpu
+        subgraph fpga_pcba["FPGA/configuration PCBA"]
+            fpga["EPF10K70<br/>translation, decode, overlays, DMA"]
+        end
+        subgraph cpu_pcba["Z80/memory/peripheral PCBA"]
+            cpu["Z80 CPU"]
+            lowbus["Common low-address/data bus<br/>A0-A11, D0-D7"]
+            memory["U6/U5 SRAM + U4 NVRAM"]
+            io["PC16550 + 8255"]
+            cpu <--> lowbus
+            lowbus <--> memory
+            lowbus <--> io
+        end
+        pwr -->|"+5 V, +12 V, -12 V"| fpga_pcba
+        pwr -->|"+5 V, +12 V, -12 V"| cpu_pcba
+        cpu -->|"MA12-MA15 + cycle controls"| fpga
+        fpga -->|"A12-A23 + selects/strobes"| memory
+        fpga -->|"clock, reset, IRQ, BUSRQ"| cpu
+        cpu -->|"BUSACK"| fpga
+        lowbus <-->|"observe/respond;<br/>drive as master only during DMA"| fpga
+        fpga -->|"I/O decode/strobes"| io
+        serial <--> io
+        cable <--> io
     end

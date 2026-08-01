@@ -1,13 +1,13 @@
 flowchart LR
-    z80["Z80"] -->|"MA12-MA15 + A0-A11<br/>D0-D7 + nMREQ/nIORQ/nRD/nWR"| fpga["FPGA cycle qualification"]
-    fpga --> decision{"cycle target / owner"}
-    decision -->|"internal page or FPGA I/O"| internal["monitor, scratch, MMU,<br/>IRQ/debug/DMA registers"]
-    decision -->|"external memory"| translate["A12-A20 + one nMEM_CE<br/>nMEM_RD/nMEM_WR"]
-    translate --> memory["U6 / U5 / U4"]
-    decision -->|"peripheral I/O"| decode["nCE_UART or nCE_8255<br/>nIO_RD/nIO_WR"]
-    decode --> peripherals["PC16550 / 8255"]
+    z80["Z80"] <-->|"ordinary bus master"| lowbus["Common bus<br/>A0-A11, D0-D7"]
+    lowbus <-->|"direct shared nets"| memory["U6 / U5 / U4"]
+    lowbus <-->|"direct shared nets"| peripherals["PC16550 / 8255"]
+    lowbus <-->|"observe/respond;<br/>DMA master after grant"| fpga["FPGA qualification,<br/>translation and arbitration"]
+
+    z80 -->|"MA12-MA15 + nMREQ/nIORQ/nRD/nWR"| fpga
+    fpga -->|"A12-A23 + one nMEM_CE<br/>nMEM_RD/nMEM_WR"| memory
+    fpga -->|"nCE_UART/nCE_8255<br/>nIO_RD/nIO_WR"| peripherals
+    fpga --> internal["monitor, scratch, MMU,<br/>IRQ/debug/DMA registers"]
     peripherals -->|"IRQ / RXRDY / TXRDY"| fpga
     fpga -->|"nBUSRQ"| z80
     z80 -->|"nBUSACK"| fpga
-    fpga -->|"DMA-owned address/data/strobes"| memory
-    fpga -->|"DMA-owned UART access"| peripherals

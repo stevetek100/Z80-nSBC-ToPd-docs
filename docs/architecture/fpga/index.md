@@ -38,7 +38,10 @@ The three project child modules have deliberately narrow responsibilities:
 | `topd_breakpoint_debug` | Fetch matching, injected entry/exit jumps, debugger state, private I/O, image lock |
 | `topd_uart_dma` | Asynchronous-input synchronization, bus arbitration, UART/ring service, flow control, metrics |
 
-The vendor `lpm_rom` primitive supplies the 2 KiB internal monitor ROM.
+The vendor `lpm_rom` primitive allocates 2 KiB (2,048 bytes). The
+architecturally visible monitor ROM is 1,984 bytes at `0000`-`07BF`; the final
+64 primitive addresses are hidden because `07C0`-`07FF` selects the separate
+scratch RAM instead.
 
 ## Information flow
 

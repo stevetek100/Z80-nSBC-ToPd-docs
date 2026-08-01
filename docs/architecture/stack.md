@@ -41,6 +41,12 @@ J1/J2 signal groups are:
 - PC16550/8255 decode, UART interrupt, and RX/TX DMA-ready handshakes;
 - +5 V, +12 V, −12 V, +60 V positions, and ground.
 
+The shared low-address/data group is a genuine multi-drop bus, not a path
+routed through the FPGA. In ordinary CPU cycles the Z80 drives `A0`-`A11` and
+write data, while the selected memory/peripheral or FPGA register source drives
+read data. The FPGA observes those cycles, supplies translation and decode, and
+only takes mastership of the bus after DMA arbitration completes.
+
 The generated [system contract](../reference/system-contract.md#stack-connectors)
 machine-checks the high-value signal positions against both PCB netlists. The
 full netlists remain authoritative for unlisted positions.

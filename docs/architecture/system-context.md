@@ -34,11 +34,15 @@ contract](../reference/system-contract.md).
 
 ## Normal information flow
 
-A CPU memory or I/O cycle originates on the Z80 board and crosses J1/J2. The
-FPGA qualifies it, applies mapping/overlay rules, and either responds internally
-or drives translated address and one target select back to the Z80 board. A
-PC16550 DMA request reverses ownership only after `nBUSRQ`/`nBUSACK`; the same
-physical buses then carry FPGA-generated UART and SRAM cycles.
+A CPU memory or I/O cycle originates on the Z80 board. `A0`-`A11` and
+`D0`-`D7` are common nets shared directly by the Z80, memories, peripherals,
+and FPGA through J1/J2; the FPGA is not electrically in series with that path.
+The Z80 separately presents logical `MA12`-`MA15` and cycle controls to the
+FPGA. The FPGA qualifies the cycle, applies mapping/overlay rules, and either
+responds internally or returns translated `A12`-`A23`, strobes, and one target
+select. A PC16550 DMA request makes the FPGA the bus master only after
+`nBUSRQ`/`nBUSACK`; it then drives the same shared low-address/data nets for
+FPGA-generated UART and SRAM cycles.
 
 Console bytes pass through the PC16550. ATA data and ordinary strobes pass
 through the 8255, while ATA reset and chip selects use PC16550 modem-control

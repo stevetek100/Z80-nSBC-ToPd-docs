@@ -21,12 +21,15 @@ and the remaining segments expose SRAM without relying on NVRAM content.
 ## System and interrupt registers
 
 The FPGA's low system ports expose diagnostic stage, pending flags, enable
-mask, pending clear, the millisecond tick, interrupt-overlay state, and UART DMA
+mask, pending clear, the system tick, interrupt-overlay state, and UART DMA
 control/metrics. The complete checked map is in the
 [generated I/O table](../../reference/fpga-contract.md#io-map).
 
-The 32-bit tick increments every 32,768 `clk_sys` cycles. Its pending bit is
-level-latched until firmware writes bit 0 to port `03`.
+The 32-bit tick increments every 32,768 `clk_sys` cycles. At 16.384 MHz this is
+exactly 2.000 ms per count, not 1 ms. Ports `10`-`13` and the firmware symbols
+`TICK0`-`TICK3` retain their historical names, but software must treat their
+unit as 2 ms. The pending bit is level-latched until firmware writes bit 0 to
+port `03`.
 
 ## IM0 priority and entry
 
@@ -43,7 +46,7 @@ latches its source. The opcode remains driven for the entire acknowledge
 cycle, including after the service latch changes.
 
 The fixed priority is UART0, reserved UART1, reserved UART2, reserved
-Centronics, millisecond tick, spare, then spurious. UART0 and tick are the only
+Centronics, 2 ms system tick, spare, then spurious. UART0 and tick are the only
 populated sources. Opcodes and vectors are machine-checked against RTL in the
 [IM0 vector table](../../reference/fpga-contract.md#im0-vectors).
 

@@ -44,8 +44,9 @@ and debugger overlays preserve both sets of MMU register values.
 
 Stage 2 uses Z80 IM0. The FPGA supplies prioritized `RST` opcodes and overlays
 physical page `0187` on logical segment 0 during service. The resident vectors
-acknowledge DMA wake/fault bits or the millisecond tick; they no longer move
-UART bytes. Firmware writes `A5` to port `14`, then executes `EI`/`RETI` from
+acknowledge DMA wake/fault bits or the system tick; they no longer move UART
+bytes. The legacy tick symbols count 2 ms intervals in the current fitted
+design. Firmware writes `A5` to port `14`, then executes `EI`/`RETI` from
 the fixed `EFE0` epilogue.
 
 The source/opcode/vector allocation is a public hardware/firmware contract and
