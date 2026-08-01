@@ -1,0 +1,31 @@
+flowchart LR
+    host["Development host<br/>console, HIL, Quartus"]
+    jtag["USB-Blaster / JTAG"]
+    serial["RS-232 console"]
+
+    subgraph stack["ToPd three-board stack"]
+        cpu["Z80 CPU"]
+        fpga["EPF10K70 FPGA<br/>clock, reset, MMU, decode,<br/>interrupts, debugger, DMA"]
+        u6[("U6 32 KiB SRAM")]
+        u5[("U5 32 KiB SRAM")]
+        nvram[("U4 2 MiB DS1270 NVRAM")]
+        uart["PC16550 UART"]
+        ppi["8255 PPI"]
+        epc2[("EPC2 configuration")]
+        power["Power and reset interface"]
+        stackio["Stack and peripheral connectors"]
+    end
+
+    host -->|"JTAG programming"| jtag --> epc2
+    epc2 -->|"configuration bitstream"| fpga
+    host <-->|"921600 8N1"| serial <--> uart
+    cpu <-->|"address, data, control"| fpga
+    fpga <-->|"shared memory bus"| u6
+    fpga <-->|"shared memory bus"| u5
+    fpga <-->|"shared memory bus"| nvram
+    fpga <-->|"I/O strobes, IRQ, DMA ready"| uart
+    fpga <-->|"I/O strobes"| ppi
+    fpga -->|"clock, reset, interrupt, BUSRQ"| cpu
+    power --> fpga
+    ppi --> stackio
+    uart --> stackio

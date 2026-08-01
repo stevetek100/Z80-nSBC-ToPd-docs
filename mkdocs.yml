@@ -1,0 +1,72 @@
+site_name: Z80 nSBC ToPd Engineering Handbook
+site_description: Architecture, interfaces, firmware contracts, and verification evidence for the Z80 nSBC ToPd
+site_url: https://stevetek100.github.io/Z80-nSBC-ToPd-docs/
+repo_url: https://github.com/stevetek100/Z80-nSBC-ToPd-docs
+repo_name: stevetek100/Z80-nSBC-ToPd-docs
+edit_uri: edit/main/docs/
+strict: true
+
+theme:
+  name: material
+  features:
+    - navigation.indexes
+    - navigation.sections
+    - navigation.tracking
+    - navigation.footer
+    - content.code.copy
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+extra_css:
+  - stylesheets/extra.css
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.snippets:
+      base_path:
+        - .
+      check_paths: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Handbook: index.md
+  - System context: architecture/system-context.md
+  - FPGA architecture:
+      - Overview: architecture/fpga/index.md
+      - Clock, reset, and memory: architecture/fpga/clock-reset-memory.md
+      - MMU and interrupts: architecture/fpga/mmu-interrupts.md
+      - Breakpoint debugger: architecture/fpga/debugger.md
+      - UART DMA: architecture/fpga/uart-dma.md
+      - Firmware contracts: architecture/fpga/firmware-contracts.md
+      - Verification matrix: architecture/fpga/verification.md
+  - Interface reference:
+      - FPGA contract: reference/fpga-contract.md
+  - Configurations:
+      - Current canonical configuration: configurations/current.md
+      - Recovery baseline (2026-07-19): configurations/recovery-2026-07-19.md
+  - Decisions:
+      - Overview: decisions/index.md
+      - 0001 — 4 KiB paged MMU: decisions/0001-paged-mmu.md
+      - 0002 — IM0 interrupt overlay: decisions/0002-interrupt-overlay.md
+      - 0003 — Breakpoint injection: decisions/0003-breakpoint-injection.md
+      - 0004 — UART DMA ownership: decisions/0004-uart-dma-ownership.md
+  - Maintaining this handbook: contributing.md

@@ -1,0 +1,22 @@
+flowchart LR
+    uart["PC16550<br/>RBR/THR, IIR, LSR, MSR"]
+    ready["IRQ, nRXRDY, nTXRDY"]
+    dma["topd_uart_dma<br/>service scheduler and counters"]
+    arb["BUSRQ/BUSACK<br/>ownership interlock"]
+    cycle["Timed external bus-cycle engine<br/>setup / active / recover"]
+    rx[("Page 0187 offset 0400<br/>UART0 RX ring")]
+    tx[("Page 0187 offset 0500<br/>UART0 TX ring")]
+    meta[("Page 0187 offsets 0381–03A0<br/>indices, flags, counters")]
+    cpu["CBIOS foreground<br/>owns RX tail and TX head"]
+    irq["Coalesced event IRQ<br/>empty→nonempty, full→space, fault"]
+
+    uart --> ready --> dma
+    dma --> arb --> cycle
+    cycle <-->|"UART cycles"| uart
+    cycle -->|"received bytes"| rx
+    tx -->|"queued bytes"| cycle
+    cycle <--> meta
+    cpu <--> rx
+    cpu <--> tx
+    cpu <--> meta
+    dma --> irq --> cpu

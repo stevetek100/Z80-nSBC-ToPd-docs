@@ -1,0 +1,14 @@
+stateDiagram-v2
+    [*] --> Idle
+    Idle --> Setup: cycle_start and dma_bus_owned
+    Setup --> Active: drive address/data and assert selected strobes
+    Active --> Recover: 5 clocks for UART or 3 clocks for SRAM
+    Recover --> Idle: deassert strobes, release address/data, pulse cycle_done
+
+    note right of Idle
+      No DMA address, data, or strobe drive
+    end note
+    note right of Active
+      UART active ≈ 305.2 ns
+      SRAM active ≈ 183.1 ns
+    end note

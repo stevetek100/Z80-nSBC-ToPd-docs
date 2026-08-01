@@ -1,0 +1,19 @@
+stateDiagram-v2
+    [*] --> Disabled: reset
+    Disabled --> Idle: port 15 = A5 initialize
+    Disabled --> Idle: port 15 = 5A resume
+    Idle --> WaitAck: RX, TX, modem, or metadata work
+    WaitAck --> Dispatch: synchronized BUSACK low
+    WaitAck --> Fault: 128-clock timeout
+    Dispatch --> Receive: RX work selected
+    Dispatch --> Transmit: TX work selected and CTS permits
+    Dispatch --> Modem: modem status required
+    Dispatch --> Flush: only metadata remains
+    Receive --> Flush: burst ends or ring blocks
+    Transmit --> Flush: burst ends, FIFO blocks, or CTS blocks
+    Modem --> Flush: MSR captured
+    Flush --> Release: metadata complete
+    Release --> WaitRelease: deassert BUSRQ and release all pins
+    WaitRelease --> Idle: BUSACK returns high
+    Fault --> Disabled: release pins, disable DMA, latch fault event
+    Idle --> Disabled: port 15 = 00

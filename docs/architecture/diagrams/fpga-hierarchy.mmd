@@ -1,0 +1,37 @@
+flowchart TB
+    pins["Raw IO1_xx / IO2_xx pins<br/>and two oscillator pins"]
+    wrapper["topd_fpga_board<br/>pin-to-semantic boundary<br/>bidirectional bus enables"]
+
+    subgraph core["topd_core — integration and arbitration"]
+        reset["Clock and reset"]
+        decode["Cycle qualification<br/>memory / I/O decode"]
+        mux["Effective-page and<br/>data-bus priority muxes"]
+        mmu["topd_memory_map_regs<br/>16 × 16-bit page registers"]
+        rom[("2 KiB monitor ROM")]
+        scratch[("64-byte scratch RAM")]
+        irq["IM0 interrupt controller<br/>and service overlay"]
+        debug["topd_breakpoint_debug<br/>match, injection, overlays"]
+        dma["topd_uart_dma<br/>arbitration, rings, UART service"]
+        ext["External chip selects<br/>and read/write strobes"]
+    end
+
+    pins <--> wrapper <--> decode
+    wrapper <--> mux
+    wrapper --> reset
+    reset --> mmu
+    reset --> irq
+    reset --> debug
+    reset --> dma
+    decode --> mmu
+    mmu --> mux
+    decode --> debug
+    debug --> mux
+    irq --> mux
+    decode --> irq
+    decode --> rom
+    decode --> scratch
+    rom --> mux
+    scratch <--> mux
+    dma --> mux
+    mux --> ext
+    ext --> wrapper

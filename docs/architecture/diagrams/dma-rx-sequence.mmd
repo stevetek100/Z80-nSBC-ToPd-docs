@@ -1,0 +1,22 @@
+sequenceDiagram
+    participant UART as PC16550
+    participant DMA as UART DMA
+    participant CPU as Z80
+    participant SRAM as Page 0187
+    participant IRQ as IM0 event logic
+
+    UART->>DMA: Assert nRXRDY / IRQ
+    DMA->>CPU: Assert nBUSRQ
+    CPU-->>DMA: Assert nBUSACK after releasing bus
+    DMA->>UART: Read IIR, then LSR before each RBR read
+    UART-->>DMA: Return status and received byte
+    DMA->>SRAM: Read RX tail, then write byte at RX head
+    DMA->>DMA: Advance head and update errors, counters, and high-water mark
+    alt occupancy reaches 192
+        DMA->>UART: Clear MCR RTS bit
+    end
+    alt ring was empty
+        DMA->>IRQ: Latch one RX wake event
+    end
+    DMA->>SRAM: Flush metadata
+    DMA->>CPU: Release bus and wait for nBUSACK high

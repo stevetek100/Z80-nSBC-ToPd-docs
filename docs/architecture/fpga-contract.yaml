@@ -1,0 +1,227 @@
+schema_version: 1
+
+configuration:
+  id: stage2-uart-dma-2026-07-30
+  name: Stage 2 with fixed-921600 UART DMA
+  canonical: true
+  status: persistent-and-validated
+  summary: >-
+    Current EPF10K70 design with the FPGA monitor, 4 KiB paged MMU,
+    non-invasive breakpoint debugger, IM0 interrupt overlay, and PC16550 DMA.
+
+as_designed:
+  qsf: fpga/topd_monitor/topd_monitor.qsf
+  top_module: topd_fpga_board
+  device: EPF10K70RC240-3
+  verilog_sources:
+    - fpga/topd_monitor/rtl/topd_fpga_board.v
+    - fpga/topd_monitor/rtl/topd_core.v
+    - fpga/topd_monitor/rtl/topd_uart_dma.v
+    - fpga/topd_monitor/rtl/topd_memory_map_regs.v
+    - fpga/topd_monitor/rtl/topd_breakpoint_debug.v
+  firmware_sources:
+    - fpga/topd_monitor/rom/bootrom_monitor.asm
+    - fpga/topd_monitor/debugger/debugger.asm
+    - cpm/uart_layout.inc
+    - cpm/uart_resident.asm
+
+as_built:
+  profile: hardware/topd-hil-cpm-stage2.json
+  fpga: EPF10K70RC240-3
+  configuration_device: EPC2
+  memories:
+    - ref: U6
+      part: GM76C256AL
+      kind: SRAM
+      bytes: 32768
+    - ref: U5
+      part: GM76C256AL
+      kind: SRAM
+      bytes: 32768
+    - ref: U4
+      part: DS1270AB
+      kind: NVRAM
+      bytes: 2097152
+  artifacts:
+    - kind: SOF
+      path: fpga/topd_monitor/topd_monitor.sof
+      sha256: 4b28f593f6760298b0804d00c27c111d7c6a771eef220f3f31d7811203014ab0
+    - kind: POF
+      path: fpga/topd_monitor/topd_monitor.pof
+      sha256: acb4302de93faf16f598c6acf41241e61cf058a97de240f55e36c78a6d6098d9
+    - kind: debugger
+      path: fpga/topd_monitor/debugger/debugger.bin
+      sha256: 63e1548a011819670b3d30ba733c5b6f90f4c51cdc34929eeadd28325aa82326
+
+as_validated:
+  date: 2026-07-30
+  summary: >-
+    ModelSim, host/firmware tests, Quartus fitting and timing, volatile HIL,
+    oscilloscope checks, EPC2 programming, and cold-power-cycle acceptance passed.
+  evidence:
+    - artifacts/hil/20260729-uart-dma/RESULT.md
+    - fpga/topd_monitor/topd_monitor.fit.summary
+    - fpga/topd_monitor/topd_monitor.tan.summary
+    - fpga/topd_monitor/sim/topd_uart_dma_tb.v
+    - fpga/topd_monitor/sim/topd_core_irq_tb.v
+    - fpga/topd_monitor/sim/topd_breakpoint_debug_tb.v
+    - fpga/topd_monitor/sim/topd_core_breakpoint_tb.v
+    - artifacts/oscilloscope/20260729-uart-dma-clock/acceptance/clock.bmp
+    - artifacts/oscilloscope/20260729-uart-dma-all-signals/rx-service-lossless-1/waveforms.json
+    - artifacts/oscilloscope/20260729-uart-dma-rts/rts-192-128-pass.bmp
+
+clocks:
+  - id: system
+    input: CLK65M536
+    hz: 16384000
+    domain: clk_sys
+    use: FPGA state machines and MMU/interrupt/debug/DMA logic
+  - id: z80
+    source: system
+    hz: 8192000
+    output: z80_clk_out
+    use: Z80 CPU clock; continues during reset
+  - id: uart_reference
+    input: CLK7M3728
+    hz: 14745600
+    output: uart_clk_out
+    use: PC16550 reference; legacy net name retained
+
+module_hierarchy:
+  topd_fpga_board:
+    - topd_core
+  topd_core:
+    - topd_memory_map_regs
+    - topd_breakpoint_debug
+    - topd_uart_dma
+  topd_memory_map_regs: []
+  topd_breakpoint_debug: []
+  topd_uart_dma: []
+
+memory:
+  page_size: 4096
+  internal:
+    - range: 0000-07BF
+      use: monitor ROM
+    - range: 07C0-07FF
+      use: monitor scratch RAM, stack, and line buffer
+    - range: 0800-0FFF
+      use: unmapped reads return FF; writes are ignored
+  physical_regions:
+    - pages: 0100-0107
+      device: U6 GM76C256AL SRAM
+    - pages: 0180-0187
+      device: U5 GM76C256AL SRAM
+    - pages: 0200-03FF
+      device: U4 DS1270AB NVRAM
+  reset_map:
+    - { segment: "0", page: "0000", use: FPGA monitor and scratch }
+    - { segment: "1", page: "0101", use: U6 SRAM }
+    - { segment: "2", page: "0102", use: U6 SRAM }
+    - { segment: "3", page: "0103", use: U6 SRAM }
+    - { segment: "4", page: "0104", use: U6 SRAM }
+    - { segment: "5", page: "0105", use: U6 SRAM }
+    - { segment: "6", page: "0106", use: U6 SRAM }
+    - { segment: "7", page: "0107", use: U6 SRAM }
+    - { segment: "8", page: "0201", use: persistent Stage 2 loader }
+    - { segment: "9", page: "0180", use: U5 SRAM }
+    - { segment: A, page: "0181", use: U5 SRAM }
+    - { segment: B, page: "0182", use: U5 SRAM }
+    - { segment: C, page: "0183", use: U5 SRAM }
+    - { segment: D, page: "0184", use: U5 SRAM }
+    - { segment: E, page: "0185", use: U5 SRAM }
+    - { segment: F, page: "0186", use: U5 SRAM }
+  overlays:
+    - priority: 1
+      owner: DMA
+      activation: dma_bus_owned
+      mapping: all driven address cycles use physical page 0187
+    - priority: 2
+      owner: interrupt service
+      activation: irq_service_active
+      mapping: logical segment 0 uses physical page 0187
+    - priority: 3
+      owner: debugger
+      activation: debug_active
+      mapping: segment 0=0200, segment 1=0187, segment E=aperture page
+    - priority: 4
+      owner: application
+      activation: otherwise
+      mapping: sixteen programmed MMU registers
+
+io_registers:
+  - { address: "00", access: R/W, name: status / diagnostic stage }
+  - { address: "01", access: R, name: interrupt pending flags }
+  - { address: "02", access: R/W, name: interrupt enable mask }
+  - { address: "03", access: W, name: interrupt pending clear }
+  - { address: "04-07", access: R/W, name: 8255 PPI }
+  - { address: "08-0F", access: R/W, name: PC16550 UART }
+  - { address: "10-13", access: R, name: 32-bit millisecond tick, little-endian }
+  - { address: "14", access: R/W, name: interrupt service overlay status/release }
+  - { address: "15", access: R/W, name: UART DMA control/status }
+  - { address: "16", access: W, name: UART DMA command }
+  - { address: "17-1C", access: R, name: UART DMA grant/timeout metrics }
+  - { address: "E0-FF", access: R/W, name: sixteen 16-bit MMU registers }
+
+interrupts:
+  overlay_page: "0187"
+  release_port: "14"
+  release_value: A5
+  vectors:
+    - { priority: 1, source_id: 0, source: UART0, flag_bit: 1, opcode: CF, vector: "0008", implemented: true }
+    - { priority: 2, source_id: 1, source: UART1, flag_bit: 2, opcode: D7, vector: "0010", implemented: false }
+    - { priority: 3, source_id: 2, source: UART2, flag_bit: 3, opcode: DF, vector: "0018", implemented: false }
+    - { priority: 4, source_id: 3, source: Centronics, flag_bit: 4, opcode: E7, vector: "0020", implemented: false }
+    - { priority: 5, source_id: 4, source: millisecond tick, flag_bit: 0, opcode: EF, vector: "0028", implemented: true }
+    - { priority: 6, source_id: 5, source: spare, flag_bit: 5, opcode: F7, vector: "0030", implemented: false }
+    - { priority: 7, source_id: 7, source: spurious, flag_bit: null, opcode: FF, vector: "0038", implemented: true }
+
+debugger:
+  port_base: DBD0
+  port_end: DBDF
+  image_page: "0200"
+  workspace_page: "0187"
+  exit_stub: 0E00
+  image_unlock: [A5, 5A]
+  ports:
+    - { address: DBD0, access: R/W, name: indexed-register selector }
+    - { address: DBD1, access: R/W, name: indexed data }
+    - { address: DBD2, access: W, name: command }
+    - { address: DBD3, access: R, name: status }
+    - { address: DBD4, access: R/W, name: image lock/unlock key }
+  commands:
+    - { value: "01", name: arm }
+    - { value: "02", name: disarm }
+    - { value: "03", name: clear }
+    - { value: "04", name: arm debugger exit }
+    - { value: "05", name: lock image }
+
+uart_dma:
+  physical_page: "0187"
+  control_port: "15"
+  command_port: "16"
+  rx_stop_level: 192
+  rx_start_level: 128
+  busack_timeout_clocks: 128
+  max_burst_bytes: 16
+  bus_cycles:
+    - { kind: UART read/write, active_clocks: 5, active_ns: 305.2 }
+    - { kind: SRAM read/write, active_clocks: 3, active_ns: 183.1 }
+  rings:
+    - { name: UART0 RX, offset: "0400", bytes: 256, usable: 255 }
+    - { name: UART0 TX, offset: "0500", bytes: 256, usable: 255 }
+    - { name: UART1 RX reserved, offset: "0600", bytes: 256, usable: 255 }
+    - { name: UART1 TX reserved, offset: "0700", bytes: 256, usable: 255 }
+    - { name: UART2 RX reserved, offset: "0800", bytes: 256, usable: 255 }
+    - { name: UART2 TX reserved, offset: "0900", bytes: 256, usable: 255 }
+  metadata:
+    - { name: flags, offset: "0381" }
+    - { name: MCR shadow, offset: "0382" }
+    - { name: RX head, offset: "0384" }
+    - { name: RX tail, offset: "0385" }
+    - { name: TX head, offset: "0386" }
+    - { name: TX tail, offset: "0387" }
+    - { name: RX high-water mark, offset: "0388" }
+    - { name: TX high-water mark, offset: "0389" }
+    - { name: last LSR, offset: "038A" }
+    - { name: last MSR, offset: "038B" }

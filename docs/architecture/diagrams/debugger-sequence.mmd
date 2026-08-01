@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Monitor as Monitor/debugger control
+    participant FPGA as Breakpoint controller
+    participant CPU as Z80
+    participant App as Application memory
+    participant Image as Debugger page 0200
+    participant Work as Workspace page 0187
+
+    Monitor->>FPGA: Configure logical or physical match, then arm
+    CPU->>App: Matching opcode fetch
+    FPGA--xApp: Suppress underlying read
+    FPGA->>CPU: Inject C3 00 00 (JP 0000)
+    FPGA->>FPGA: Gate interrupts and enable debugger overlays
+    CPU->>Image: Execute debugger at logical 0000
+    Image->>Work: Save complete context and use guarded stack
+    Monitor->>FPGA: Set resume PC and arm exit
+    CPU->>FPGA: Fetch fixed stub at 0E00
+    FPGA->>CPU: Inject JP resume-PC
+    FPGA->>FPGA: Remove overlays and retain one-opcode bypass
+    CPU->>App: Execute complete resumed opcode fetch without retrap
+    FPGA->>FPGA: Clear bypass and rearm breakpoint

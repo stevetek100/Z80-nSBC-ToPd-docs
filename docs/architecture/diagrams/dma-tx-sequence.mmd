@@ -1,0 +1,24 @@
+sequenceDiagram
+    participant Foreground as CBIOS foreground
+    participant SRAM as Page 0187
+    participant DMA as UART DMA
+    participant CPU as Z80
+    participant UART as PC16550
+    participant IRQ as IM0 event logic
+
+    Foreground->>SRAM: Write byte at TX head and advance head
+    Foreground->>DMA: TX kick at port 16
+    DMA->>CPU: Assert nBUSRQ
+    CPU-->>DMA: Assert nBUSACK after releasing bus
+    DMA->>SRAM: Read TX head and queued byte at TX tail
+    alt CTS asserted and transmitter ready
+        DMA->>UART: Write THR and advance TX tail
+        DMA->>DMA: Update byte and grant counters
+    else CTS blocks queued output
+        DMA->>DMA: Latch blocked state and CTS-stall count
+    end
+    alt ring had been full and gains space
+        DMA->>IRQ: Latch one TX wake event
+    end
+    DMA->>SRAM: Flush tail, flags, and counters
+    DMA->>CPU: Release bus and wait for nBUSACK high

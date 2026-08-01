@@ -1,0 +1,17 @@
+flowchart LR
+    application["Application MMU registers<br/>remain unchanged"]
+    active{"debug_active"}
+    seg0["Logical segment 0"]
+    seg1["Logical segment 1"]
+    segE["Logical segment E"]
+    other["All other segments"]
+    image[("Page 0200<br/>debugger image<br/>write-protected")]
+    workspace[("Page 0187<br/>context, line buffer, stack")]
+    aperture[("Selected physical page<br/>debugger aperture")]
+    mapped[("Original application page")]
+
+    application --> active
+    active --> seg0 --> image
+    active --> seg1 --> workspace
+    active --> segE --> aperture
+    active --> other --> mapped

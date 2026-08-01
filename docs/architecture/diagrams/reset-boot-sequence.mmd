@@ -1,0 +1,21 @@
+sequenceDiagram
+    participant Button as BOOT / configuration event
+    participant FPGA as topd_core
+    participant CPU as Z80
+    participant ROM as Internal monitor ROM
+    participant UART as PC16550
+    participant Loader as Stage 2 loader page 0201
+
+    Button->>FPGA: Assert reset_active and clear POR counter
+    FPGA->>CPU: Keep 8.192 MHz clock running and assert nRESET
+    FPGA->>FPGA: Disable all decoded memory and I/O strobes
+    FPGA->>FPGA: Reset MMU, IRQ, debugger, and DMA state
+    FPGA->>CPU: Release nRESET after POR interval
+    CPU->>ROM: Fetch reset vector at logical 0000
+    ROM->>UART: Initialize divisor 1, 921600 8N1, polled mode
+    ROM-->>CPU: Present monitor prompt and wait for command
+    CPU->>ROM: B command
+    ROM->>Loader: Arm breakpoint if configured, then jump to logical 8000
+    Loader->>Loader: Install resident page 0187 and final MMU map
+    Loader->>FPGA: Initialize UART DMA with A5 at port 15
+    Loader-->>CPU: Enter Stage 2 CBIOS cold boot

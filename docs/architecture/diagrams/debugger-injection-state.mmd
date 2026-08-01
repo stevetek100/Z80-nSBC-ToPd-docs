@@ -1,0 +1,22 @@
+stateDiagram-v2
+    [*] --> Idle: reset
+    Idle --> EntryOpcode: armed opcode fetch matches
+    EntryOpcode --> EntryLowWait: opcode cycle ends
+    EntryLowWait --> EntryLow: next read begins
+    EntryLow --> EntryHighWait: low-byte cycle ends
+    EntryHighWait --> EntryHigh: next read begins
+    EntryHigh --> Idle: high-byte cycle ends; debug_active = 1
+
+    Idle --> ExitOpcode: armed exit-stub fetch matches
+    ExitOpcode --> ExitLowWait: opcode cycle ends
+    ExitLowWait --> ExitLow: next read begins
+    ExitLow --> ExitHighWait: low-byte cycle ends
+    ExitHighWait --> ExitHigh: next read begins
+    ExitHigh --> Idle: high-byte cycle ends; remove overlays; bypass next fetch
+
+    note right of EntryOpcode
+      Inject JP 0000
+    end note
+    note right of ExitOpcode
+      Inject JP resume_PC
+    end note

@@ -1,0 +1,11 @@
+{
+  "name": "topd-architecture-handbook",
+  "private": true,
+  "packageManager": "pnpm@11.9.0",
+  "scripts": {
+    "docs:diagrams": "node tools/check-mermaid.mjs"
+  },
+  "devDependencies": {
+    "@mermaid-js/mermaid-cli": "11.16.0"
+  }
+}

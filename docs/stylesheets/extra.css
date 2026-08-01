@@ -1,0 +1,13 @@
+/* Keep architecture diagrams readable without making the whole page overflow. */
+.md-typeset .diagram-scroll {
+  overflow-x: auto;
+  overflow-y: hidden;
+  overscroll-behavior-inline: contain;
+  scrollbar-width: thin;
+}
+
+@media screen and (max-width: 44.984375em) {
+  .md-typeset .diagram-scroll .mermaid {
+    min-inline-size: 40rem;
+  }
+}

@@ -1,0 +1,31 @@
+flowchart LR
+    cpu["Z80 logical address<br/>segment[3:0] : offset[11:0]"]
+    mmu["Selected MMU register<br/>16-bit physical page"]
+    overlays{"Effective-page priority"}
+    dma["DMA owner<br/>force page 0187"]
+    irq["IRQ service active<br/>segment 0 → 0187"]
+    dbg["Debugger active<br/>0 → 0200; 1 → 0187;<br/>E → aperture"]
+    normal["Application mapping"]
+    internal{"Page 0000?"}
+    rom[("0000–07BF<br/>monitor ROM")]
+    scratch[("07C0–07FF<br/>scratch RAM")]
+    ff["0800–0FFF<br/>read FF"]
+    decode{"Physical-page range"}
+    u6[("0100–0107<br/>U6 SRAM")]
+    u5[("0180–0187<br/>U5 SRAM")]
+    nvram[("0200–03FF<br/>DS1270 NVRAM")]
+    none["No device selected"]
+
+    cpu --> mmu --> normal --> overlays
+    irq --> overlays
+    dbg --> overlays
+    overlays --> internal
+    internal -->|"yes"| rom
+    internal -->|"yes"| scratch
+    internal -->|"yes"| ff
+    internal -->|"no"| decode
+    decode --> u6
+    decode --> u5
+    decode --> nvram
+    decode --> none
+    dma -->|"owns external bus; bypasses CPU mapping"| u5

@@ -1,0 +1,18 @@
+sequenceDiagram
+    participant Source as UART DMA event or tick
+    participant IRQ as FPGA interrupt controller
+    participant CPU as Z80
+    participant SRAM as U5 page 0187
+    participant ISR as Resident IM0 firmware
+
+    Source->>IRQ: Set pending source
+    IRQ->>IRQ: Apply enable mask and fixed priority
+    IRQ->>CPU: Assert nINT
+    CPU->>IRQ: Interrupt acknowledge (nIORQ low, nM1 low)
+    IRQ->>CPU: Drive selected RST opcode
+    IRQ->>IRQ: Latch source and enable segment-0 overlay
+    CPU->>SRAM: Fetch vector through segment 0 → page 0187
+    SRAM-->>ISR: Enter source-specific resident vector
+    ISR->>IRQ: Acknowledge DMA event or clear tick pending
+    ISR->>IRQ: Write A5 to port 14 to release overlay
+    ISR-->>CPU: EI then RETI from fixed segment-E epilogue
