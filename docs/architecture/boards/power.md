@@ -19,10 +19,33 @@ visibly contains `URB2405LD-30WR3`, `URB2412LD-50WR3`, and
 digital-board netlists establish stack rails of +5 V, +12 V, −12 V, +60 V,
 and ground.
 
-There is no tracked power-board schematic, netlist, or bill of materials. The
-photographs do not prove which 12 V converter is wired to which polarity, how
-enable/control pins are used, or what protection and sequencing exist. Those
-facts are intentionally not inferred here.
+The 30 November 2026 records include a partial reset-supervisor schematic and a
+marked list of stack-pin resistors. The converter-to-rail wiring, converter
+enable connections and rail sequencing still lack a complete schematic or
+electrical measurements.
+
+## Stack-pin pulls
+
+The first three pull-ups are on the power board. With +5 V present, they hold
+the reset and HALT lines high whenever all drivers release them. The clock
+pull-up is on the Z80 CPU board. The builder reported the `nRESET`, `nHALT`
+and `nCLK` changes on 9 December 2026.
+
+| Stack pin | Signal | Fitted pull-up | Effect |
+| --- | --- | --- | --- |
+| J1-63 | `nRESET` | Pull-up to +5 V replaced the pull-down. Resistance unrecorded. | High, so Z80 reset is inactive. |
+| J1-59 | `nHALT` | 10 kΩ to +5 V, previously missing. | High. The Z80 drives this status line low to report HALT. |
+| J1-98 | `RESET` | 10 kΩ to +5 V. | High, holding the 8255 and UART in reset. |
+| J1-57 | `nCLK` | 220 Ω at Z80 U3 pin 6 (`CLK`). | The pull-up modestly improved the observed clock high level. A clock buffer is planned. |
+
+## Reset supervisor
+
+The power-board `MAX6301CPA` supervisor requests FPGA reconfiguration through
+`nCONFIG`, wired to J2-9 (`DEV_CLRn`). `DEV_OE` is separate. During
+configuration the FPGA user pins are high-impedance and the reset lines take
+the levels shown above. Once the monitor bitstream enters user mode, the FPGA
+drives J1-63 low while the CPU clock runs. It releases both resets by driving
+J1-63 high and J1-98 low at the end of the reset interval.
 
 ## Inputs and outputs
 
